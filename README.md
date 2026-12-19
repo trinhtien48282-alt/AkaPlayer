@@ -1,7 +1,15 @@
-# Tauri + SvelteKit + TypeScript
+# AkaPlayer
 
-This template should help get you started developing with Tauri, SvelteKit and TypeScript in Vite.
+A lightweight, minimalist desktop music player. Less interface, more music.
 
-## Recommended IDE Setup
+Stack: Tauri 2, Rust, SvelteKit (Svelte 5), TypeScript, SQLite (later phases).
+Target: Fedora Linux (KDE). Windows later.
 
-[VS Code](https://code.visualstudio.com/) + [Svelte](https://marketplace.visualstudio.com/items?itemName=svelte.svelte-vscode) + [Tauri](https://marketplace.visualstudio.com/items?itemName=tauri-apps.tauri-vscode) + [rust-analyzer](https://marketplace.visualstudio.com/items?itemName=rust-lang.rust-analyzer).
+## Development
+
+```bash
+npm install
+npm run tauri dev
+```
+
+Project plan: see `ROADMAP.md` and `ARCHITECTURE.md`.

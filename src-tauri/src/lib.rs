@@ -1,14 +1,31 @@
-// Learn more about Tauri commands at https://tauri.app/develop/calling-rust/
+pub mod error;
+
+use error::AppError;
+use serde::Serialize;
+use tauri::Manager;
+
+#[derive(Debug, Serialize)]
+pub struct AppInfo {
+    pub name: String,
+    pub version: String,
+    pub platform: String,
+}
+
+/// Returns basic application info. First real frontend to backend round trip.
 #[tauri::command]
-fn greet(name: &str) -> String {
-    format!("Hello, {}! You've been greeted from Rust!", name)
+fn app_info(app: tauri::AppHandle) -> Result<AppInfo, AppError> {
+    let info = app.package_info();
+    Ok(AppInfo {
+        name: info.name.clone(),
+        version: info.version.to_string(),
+        platform: std::env::consts::OS.to_string(),
+    })
 }
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     tauri::Builder::default()
-        .plugin(tauri_plugin_opener::init())
-        .invoke_handler(tauri::generate_handler![greet])
+        .invoke_handler(tauri::generate_handler![app_info])
         .run(tauri::generate_context!())
-        .expect("error while running tauri application");
+        .expect("error while running AkaPlayer");
 }
