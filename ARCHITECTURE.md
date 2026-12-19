@@ -1,6 +1,6 @@
 # AkaPlayer: Architecture
 
-Status: PHASE 0 proposal, awaiting approval. Nothing in this document is implemented or tested yet.
+Status: APPROVED 2026-12-19 (all 8 decisions in section 11). Phase 0 and Phase 1 completed. Phase 2 in progress.
 Date: 2026-12-19
 
 Scope: Tauri 2, Rust backend, SvelteKit (Svelte 5) + TypeScript frontend, SQLite. Linux (Fedora KDE) first, Windows later.
@@ -337,9 +337,9 @@ Roadmap phases are the milestones. One at a time. A phase is closed only when it
 
 | Phase | Name | Main output | Status |
 |---|---|---|---|
-| 0 | Inspection and architecture | This document | IN PROGRESS |
-| 1 | Application foundation | Clean Tauri shell, `invoke` round trip, error type, config fixes | NOT STARTED |
-| 2 | UI foundation | Design tokens, shell, four routes, no fake controls | NOT STARTED |
+| 0 | Inspection and architecture | This document | COMPLETED |
+| 1 | Application foundation | Clean Tauri shell, `invoke` round trip, error type, config fixes | COMPLETED |
+| 2 | UI foundation | Design tokens, shell, four routes, no fake controls | IN PROGRESS |
 | 3 | Audio playback engine | Real playback, seek, volume, speed, state sync | NOT STARTED |
 | 4 | Local music library | Import, tags, artwork, search, SQLite | NOT STARTED |
 | 5 | Playlist management | CRUD, reorder, persistence | NOT STARTED |
