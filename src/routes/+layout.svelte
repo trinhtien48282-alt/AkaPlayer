@@ -1,9 +1,16 @@
 <script lang="ts">
+  import { onMount } from "svelte";
   import "$lib/styles/global.css";
   import Sidebar from "$lib/components/Sidebar.svelte";
   import PlayerBar from "$lib/components/PlayerBar.svelte";
+  import { player } from "$lib/stores/player.svelte";
 
   let { children } = $props();
+
+  onMount(() => {
+    player.init();
+    return () => player.destroy();
+  });
 </script>
 
 <div class="app">

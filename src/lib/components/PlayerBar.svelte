@@ -1,31 +1,77 @@
 <script lang="ts">
   import Icon from "./Icon.svelte";
-  // Phase 2: layout only. Controls are disabled because playback does not
-  // exist yet. Phase 3 wires them to the Rust audio engine.
+  import { player } from "$lib/stores/player.svelte";
+  import { formatTime } from "$lib/format";
+
+  let dragging = $state(false);
+  let dragValue = $state(0);
+
+  const hasQueue = $derived(player.state.queue.length > 0);
+  const duration = $derived(player.durationMs);
+  const canSeek = $derived(duration !== null && player.state.status !== "stopped");
+  const shownPosition = $derived(dragging ? dragValue : player.positionMs);
 </script>
 
 <footer class="player" aria-label="Player">
   <div class="now">
     <div class="art" aria-hidden="true"><Icon name="library" size={20} /></div>
-    <span class="title">Nothing playing</span>
+    <span class={["title", { idle: !player.current }]}>
+      {player.current?.title ?? "Nothing playing"}
+    </span>
   </div>
 
   <div class="center">
     <div class="buttons">
-      <button type="button" disabled aria-label="Previous"><Icon name="prev" /></button>
-      <button type="button" class="play" disabled aria-label="Play"><Icon name="play" size={22} /></button>
-      <button type="button" disabled aria-label="Next"><Icon name="next" /></button>
+      <button type="button" disabled={!hasQueue} onclick={player.prev} aria-label="Previous">
+        <Icon name="prev" />
+      </button>
+      <button
+        type="button"
+        class="play"
+        disabled={!hasQueue}
+        onclick={player.toggle}
+        aria-label={player.isPlaying ? "Pause" : "Play"}
+      >
+        <Icon name={player.isPlaying ? "pause" : "play"} size={22} />
+      </button>
+      <button type="button" disabled={!hasQueue} onclick={player.next} aria-label="Next">
+        <Icon name="next" />
+      </button>
     </div>
     <div class="seek">
-      <span class="time">--:--</span>
-      <input type="range" min="0" max="100" value="0" disabled aria-label="Seek" />
-      <span class="time">--:--</span>
+      <span class="time">{formatTime(player.current ? shownPosition : null)}</span>
+      <input
+        type="range"
+        min="0"
+        max={duration ?? 0}
+        step="250"
+        value={shownPosition}
+        disabled={!canSeek}
+        aria-label="Seek"
+        oninput={(e) => {
+          dragging = true;
+          dragValue = Number(e.currentTarget.value);
+        }}
+        onchange={(e) => {
+          player.seek(Number(e.currentTarget.value));
+          dragging = false;
+        }}
+      />
+      <span class="time">{formatTime(duration)}</span>
     </div>
   </div>
 
   <div class="volume">
     <Icon name="volume" size={18} />
-    <input type="range" min="0" max="100" value="100" disabled aria-label="Volume" />
+    <input
+      type="range"
+      min="0"
+      max="1"
+      step="0.01"
+      value={player.state.volume}
+      aria-label="Volume"
+      oninput={(e) => player.setVolume(Number(e.currentTarget.value))}
+    />
   </div>
 </footer>
 
@@ -61,11 +107,14 @@
   }
 
   .title {
-    color: var(--text-dim);
     font-size: var(--text-sm);
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
+  }
+
+  .title.idle {
+    color: var(--text-dim);
   }
 
   .center {
@@ -103,6 +152,10 @@
     height: 42px;
     background: var(--text);
     color: var(--bg);
+  }
+
+  button.play:hover:not(:disabled) {
+    background: #ffffff;
   }
 
   button:disabled {

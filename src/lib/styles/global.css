@@ -80,6 +80,50 @@ input {
   font-size: var(--text-sm);
 }
 
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  height: 36px;
+  padding: 0 var(--space-4);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  color: var(--text);
+  cursor: pointer;
+  transition: background var(--dur-fast) ease-out;
+}
+
+.btn:hover:not(:disabled) {
+  background: var(--surface-hover);
+}
+
+.btn.primary {
+  background: var(--accent);
+  border-color: transparent;
+  color: #fff;
+}
+
+.btn.primary:hover:not(:disabled) {
+  background: #ee686c;
+}
+
+.btn:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.banner {
+  flex: none;
+  margin-bottom: var(--space-4);
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid rgba(224, 122, 122, 0.3);
+  border-radius: var(--radius-md);
+  background: rgba(224, 122, 122, 0.08);
+  color: var(--danger);
+  font-size: var(--text-sm);
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

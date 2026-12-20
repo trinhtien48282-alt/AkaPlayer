@@ -7,6 +7,8 @@
     | "prev"
     | "next"
     | "play"
+    | "pause"
+    | "plus"
     | "volume";
 </script>
 
@@ -45,6 +47,10 @@
     <path d="M19 5v14" />
   {:else if name === "play"}
     <path d="M7 4l13 8-13 8z" fill="currentColor" />
+  {:else if name === "pause"}
+    <path d="M7 4h3v16H7zM14 4h3v16h-3z" fill="currentColor" />
+  {:else if name === "plus"}
+    <path d="M12 5v14M5 12h14" />
   {:else if name === "volume"}
     <path d="M11 5 6 9H3v6h3l5 4z" />
     <path d="M15.5 8.5a5 5 0 0 1 0 7" />

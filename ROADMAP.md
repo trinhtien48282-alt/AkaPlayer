@@ -15,8 +15,9 @@
 |---|---|
 | 0 Inspection and architecture | COMPLETED |
 | 1 Application foundation | COMPLETED |
-| 2 UI foundation | IN PROGRESS |
-| 3 to 11 | NOT STARTED |
+| 2 UI foundation | COMPLETED |
+| 3 Audio playback engine | IN PROGRESS |
+| 4 to 11 | NOT STARTED |
 
 ### Phase 0: COMPLETED
 - ARCHITECTURE.md written and approved (all 8 decisions).
@@ -29,15 +30,23 @@
 - Known notes: 3 npm audit findings (2 low, 1 high), not yet reviewed. `alsa-lib-devel` installed. `clang-devel` not installed, needed only if Signalsmith is chosen in Phase 3.
 - Decision: `panic = "abort"` kept in release for now, revisit in Phase 11.
 
-### Phase 2: IN PROGRESS
-- Delivered for testing: design tokens, app shell, sidebar, player bar layout (controls disabled until Phase 3), four routes, empty states, Settings About card.
+### Phase 2: COMPLETED
+- Completed: design tokens, app shell, sidebar (collapses to icons below 820 px), four routes, empty states, Settings About card.
+- Known bugs: none reported.
+
+### Phase 3: IN PROGRESS
+- Delivered for testing: audio engine on its own thread (rodio 0.23 behind `audio::engine`), real playback of MP3/FLAC/WAV/OGG, play/pause, previous/next, seeking, volume, pitch-preserving speed 0.5x to 2.0x (Signalsmith), queue with auto-advance and gapless hand-over, error handling for missing, unsupported and corrupt files, output device loss detection, native file picker, real player bar, Now Playing page with queue and speed control.
+- Verified offline in the assistant sandbox (no speakers): unit tests for pass-through, pitch preservation, seeking and speed change; engine test against a virtual null audio device. Real-speaker behaviour is NOT yet verified.
+- Decisions: rodio 0.23 (Sink is now Player, OutputStream is now MixerDeviceSink); time-stretch uses `signalsmith-stretch`, which needs `clang-devel` and `gcc-c++` on Fedora; file picking happens in Rust (`tauri-plugin-dialog`, no JS permission needed); the queue is in memory until Phase 4.
+- Not in this phase on purpose: shuffle and repeat (no roadmap phase owns them yet; proposed for Phase 5), persistence of volume and speed (needs the settings table, Phase 4), metadata and artwork (Phase 4), gapless at speeds other than 1.0x.
 
 ### Next milestone
-- Phase 3: Audio playback engine (use Sonnet 5.5).
+- Phase 4: Local music library (use Sonnet 5.5).
 
 ### Git commit suggestions
-- `chore: scaffold AkaPlayer foundation (Tauri 2, SvelteKit, AppError, app_info)`
-- `docs: add ARCHITECTURE.md and ROADMAP.md`
+- After Phase 2 passes: `feat(ui): add design tokens, app shell, sidebar and four routes`
+- After Phase 3 passes: `feat(audio): add rodio-based playback engine with queue, seek, volume and pitch-preserving speed`
+- Docs: `docs: update ROADMAP, CHANGELOG and ARCHITECTURE for phase 3`
 
 ---
 
@@ -207,7 +216,7 @@ Acceptance criteria:
 
 ## PHASE 2: UI Foundation
 
-Status: IN PROGRESS
+Status: COMPLETED
 
 Goal: Establish AkaPlayer's visual identity.
 
@@ -236,7 +245,7 @@ Acceptance criteria:
 
 ## PHASE 3: Audio Playback Engine
 
-Status: NOT STARTED
+Status: IN PROGRESS
 
 Goal: Make AkaPlayer a REAL music player.
 

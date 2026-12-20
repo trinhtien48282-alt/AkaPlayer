@@ -1,6 +1,6 @@
 # AkaPlayer: Architecture
 
-Status: APPROVED 2026-12-19 (all 8 decisions in section 11). Phase 0 and Phase 1 completed. Phase 2 in progress.
+Status: APPROVED 2026-12-19 (all 8 decisions in section 11). Phases 0, 1 and 2 completed. Phase 3 in progress.
 Date: 2026-12-19
 
 Scope: Tauri 2, Rust backend, SvelteKit (Svelte 5) + TypeScript frontend, SQLite. Linux (Fedora KDE) first, Windows later.
@@ -339,8 +339,8 @@ Roadmap phases are the milestones. One at a time. A phase is closed only when it
 |---|---|---|---|
 | 0 | Inspection and architecture | This document | COMPLETED |
 | 1 | Application foundation | Clean Tauri shell, `invoke` round trip, error type, config fixes | COMPLETED |
-| 2 | UI foundation | Design tokens, shell, four routes, no fake controls | IN PROGRESS |
-| 3 | Audio playback engine | Real playback, seek, volume, speed, state sync | NOT STARTED |
+| 2 | UI foundation | Design tokens, shell, four routes, no fake controls | COMPLETED |
+| 3 | Audio playback engine | Real playback, seek, volume, speed, state sync | IN PROGRESS |
 | 4 | Local music library | Import, tags, artwork, search, SQLite | NOT STARTED |
 | 5 | Playlist management | CRUD, reorder, persistence | NOT STARTED |
 | 6 | Spotify metadata import | PKCE OAuth, ordered import | NOT STARTED |
@@ -364,3 +364,20 @@ One boundary decision for approval: the roadmap puts "playback speed" in Phase 3
 6. Directory additions: `commands/`, `error.rs`, `state.rs`, `import/`, `settings/`, `migrations/` (section 6).
 7. Time-stretching starts in Phase 3 rather than Phase 9 (section 10).
 8. Optional, can be refused: `souvlaki` for KDE media controls and media keys.
+
+---
+
+## 12. Phase 3 implementation notes
+
+Written while building Phase 3. These describe what the code does, not promises.
+
+- Library versions: rodio 0.23 (in this line `Sink` became `Player` and `OutputStream` became `MixerDeviceSink`; it uses cpal 0.18), Symphonia 0.5.5, signalsmith-stretch 0.1.3. Enabled decoders: MP3, FLAC, WAV (PCM), OGG Vorbis. AAC/M4A and Opus are not enabled.
+- Only `src-tauri/src/audio/` imports rodio and the stretcher. The Tauri layer (`commands/player.rs`) calls the `Engine` handle; the engine reports through an emitter closure, so `audio/` has no Tauri dependency.
+- Threading: one thread named `audio-engine` owns the output device, the player and the queue. While paused or stopped it blocks on its command channel (no polling). While playing it wakes every 250 ms on a fixed deadline, even if commands keep arriving.
+- Speed: `StretchSource` wraps the decoder. At exactly 1.0x samples pass through unchanged. At other speeds blocks go through Signalsmith, whose input and output lengths differ. Position is tracked in source time (frames read), so the seek bar is correct at any speed. Offline tests confirm pitch stays within a few Hz of the original from 0.5x to 2.0x.
+- Gapless: when a track's duration is known and less than 8 s (output time) remains, the next playable track is opened and queued inside the same player, so rodio hands over without a gap. If the duration is unknown the next track starts when the current one finishes, which can leave a short gap. At speeds other than 1.0x the next track's stretcher has a warm-up of roughly 60 ms.
+- Errors: files are validated when added (exists, is a file, supported extension). Decode problems appear when a file is opened. Such files are marked in the queue and skipped during auto-advance. A track that stops far earlier than its known duration reports "ended early".
+- Output device: opened on first play, not at startup. A cpal "device not available" error pauses playback and keeps the position; pressing play reopens the default device and resumes. The output stream stays open while stopped.
+- Known limits: volume and speed reset on restart (settings table arrives with the database); titles come from file names and durations are known only after a file has been opened (Phase 4 adds tags); no shuffle or repeat yet; seeking blocks the engine thread until the audio callback answers, so a dead device could stall it (callers time out after 5 s).
+- Build requirement: signalsmith-stretch compiles C++ and uses bindgen. Fedora needs `clang-devel` and `gcc-c++`. Windows will need LLVM (revisit in Phase 11).
+- Tests: `cargo test` runs offline unit tests (pass-through, pitch, seek, speed change, error cases). `cargo test --test engine -- --ignored` runs an engine test that opens the real audio output and plays short tones.
